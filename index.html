@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Umar Oladipo — Senior AI Data Annotator &amp; Benchmark Task Author</title>
+<meta name="description" content="Umar Oladipo builds adversarial coding benchmarks that frontier models fail, and evaluates LLM and agent output against rubrics. 4+ years across Handshake AI, Outlier (Scale AI), Crowdgen/UHRS (Microsoft), and Atlas Capture.">
+<meta name="theme-color" content="#E6E7E2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E6E7E2;
+  --paper-2:#EFEFEB;
+  --ink:#111418;
+  --ink-soft:#454B52;
+  --ink-faint:#767C82;
+  --rule:#C7C9C1;
+  --fail:#7B2D26;
+  --pass:#1F5C58;
+  --ease:cubic-bezier(.22,.68,.24,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Source Serif 4",Georgia,serif;font-size:17px;line-height:1.62;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:9;opacity:.3;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+  mix-blend-mode:multiply;
+}
+.wrap{max-width:74rem;margin:0 auto;padding:0 clamp(1.25rem,4vw,3.5rem)}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;letter-spacing:-.022em;line-height:1.05;margin:0}
+a{color:var(--fail)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--fail);outline-offset:3px;border-radius:2px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+#progress{position:fixed;top:0;left:0;height:2px;width:100%;transform:scaleX(0);transform-origin:left;
+  background:var(--fail);z-index:20;will-change:transform}
+
+.js .r{opacity:0;transform:translateY(18px);transition:opacity .7s var(--ease),transform .7s var(--ease);
+  transition-delay:calc(var(--i,0) * 70ms)}
+.js .r.in{opacity:1;transform:none}
+
+.topbar{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap;
+  padding:clamp(1.5rem,4vw,2.5rem) 0 0;
+  font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint)}
+.status{display:inline-flex;align-items:center;gap:.5rem}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--pass);animation:pulse 2.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+.hero{padding:clamp(2.5rem,7vw,4.5rem) 0 clamp(2rem,5vw,3.5rem);
+  display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(2rem,5vw,4rem);align-items:end}
+h1{font-size:clamp(2.7rem,8vw,5.6rem)}
+h1 .line{display:block;overflow:hidden;padding-bottom:.02em}
+h1 .line b{display:block;font-weight:800;transform:translateY(105%);animation:rise 1s var(--ease) both}
+h1 .line:nth-child(2) b{animation-delay:.09s}
+@keyframes rise{to{transform:translateY(0)}}
+.role{font-family:"IBM Plex Mono",monospace;font-size:.78rem;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--fail);margin:1.6rem 0 0;opacity:0;animation:fade .8s .5s var(--ease) forwards}
+.thesis{font-size:clamp(1.05rem,1.7vw,1.28rem);max-width:46ch;margin:1.1rem 0 0;color:var(--ink-soft);
+  opacity:0;animation:fade .8s .65s var(--ease) forwards}
+@keyframes fade{to{opacity:1}}
+
+.ledger{border:1px solid var(--ink);background:var(--paper-2);padding:1.2rem 1.35rem 1.15rem;position:relative}
+.ledger-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap;
+  font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;
+  padding-bottom:.8rem;border-bottom:1px solid var(--rule);color:var(--ink-faint)}
+.trial{display:grid;grid-template-columns:4.2rem 1fr 2.2rem;gap:.9rem;align-items:center;
+  font-family:"IBM Plex Mono",monospace;font-size:.76rem;padding:.48rem 0;border-bottom:1px dotted var(--rule);
+  opacity:.25;transition:opacity .3s var(--ease)}
+.trial.live{opacity:1}
+.trial .n{color:var(--ink-faint)}
+.trial .bar{height:3px;background:var(--rule);position:relative;overflow:hidden}
+.trial .bar i{position:absolute;inset:0;background:var(--fail);transform:scaleX(0);transform-origin:left;
+  transition:transform .55s var(--ease)}
+.trial.live .bar i{transform:scaleX(1)}
+.trial .v{color:var(--fail);font-weight:600;opacity:0;transition:opacity .25s .4s var(--ease);text-align:right}
+.trial.live .v{opacity:1}
+.ledger-foot{display:flex;justify-content:space-between;align-items:center;padding-top:.85rem;
+  font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.06em}
+.ledger-foot strong{font-size:1.1rem;letter-spacing:0;font-variant-numeric:tabular-nums}
+.replay{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-faint);border-bottom:1px solid var(--rule);padding-bottom:2px;transition:color .2s,border-color .2s}
+.replay:hover{color:var(--fail);border-color:var(--fail)}
+.ledger-note{font-size:.83rem;color:var(--ink-soft);margin:.9rem 0 0;line-height:1.5}
+
+section{padding:clamp(3.2rem,7vw,5.5rem) 0;border-top:1px solid var(--rule)}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:.68rem;font-weight:500;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);
+  display:flex;align-items:center;gap:.85rem;margin-bottom:1.6rem}
+.eyebrow span{flex:1;height:1px;background:var(--rule)}
+.lede{font-size:clamp(1.35rem,2.6vw,2.05rem);font-family:"Bricolage Grotesque",sans-serif;font-weight:600;
+  letter-spacing:-.018em;line-height:1.18;max-width:32ch;margin:0}
+.sub{max-width:56ch;color:var(--ink-soft);margin:1.1rem 0 0;font-size:1rem}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1px;background:var(--rule);
+  border:1px solid var(--rule);margin-top:2.6rem}
+.card{background:var(--paper);padding:1.7rem 1.45rem;transition:background .35s var(--ease)}
+.card:hover{background:var(--paper-2)}
+.card h3{font-size:1.05rem;margin-bottom:.65rem}
+.card p{margin:0;font-size:.95rem;color:var(--ink-soft)}
+.card .k{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--fail);display:block;margin-bottom:.9rem}
+
+.demo{border:1px solid var(--ink);background:var(--paper-2);margin-top:2.6rem}
+.demo-bar{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;
+  padding:.85rem 1.25rem;border-bottom:1px solid var(--rule);
+  font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)}
+.demo-body{padding:1.4rem 1.25rem 1.5rem}
+.criterion{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--fail);margin:0 0 .55rem}
+.prompt{margin:0 0 1.3rem;font-size:1rem}
+.prompt em{font-style:normal;color:var(--ink-soft)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.opt{text-align:left;border:1px solid var(--rule);background:var(--paper);padding:1.05rem 1.1rem;
+  transition:border-color .25s var(--ease),transform .25s var(--ease),background .25s var(--ease)}
+.opt:hover:not(:disabled){border-color:var(--ink);transform:translateY(-2px)}
+.opt:disabled{cursor:default}
+.opt .tag{font-family:"IBM Plex Mono",monospace;font-size:.63rem;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--ink-faint);display:block;margin-bottom:.6rem}
+.opt p{margin:0;font-size:.93rem;line-height:1.55}
+.opt.correct{border-color:var(--pass);background:rgba(31,92,88,.06)}
+.opt.correct .tag{color:var(--pass)}
+.opt.wrong{border-color:var(--fail);background:rgba(123,45,38,.05)}
+.opt.wrong .tag{color:var(--fail)}
+.verdict{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s var(--ease),opacity .4s var(--ease);opacity:0;margin-top:0}
+.verdict.open{grid-template-rows:1fr;opacity:1;margin-top:1.2rem}
+.verdict > div{overflow:hidden}
+.verdict .inner{border-left:2px solid var(--fail);padding:.15rem 0 .15rem 1.05rem}
+.verdict h4{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;
+  margin:0 0 .45rem;color:var(--ink-faint);font-weight:500}
+.verdict p{margin:0;font-size:.94rem;color:var(--ink-soft)}
+.demo-foot{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;
+  border-top:1px solid var(--rule);padding:.85rem 1.25rem;
+  font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.1em;color:var(--ink-faint)}
+.nextbtn{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ink);border:1px solid var(--ink);padding:.5rem .95rem;transition:background .25s var(--ease),color .25s var(--ease)}
+.nextbtn:hover{background:var(--ink);color:var(--paper)}
+.nextbtn[hidden]{display:none}
+.tally b{color:var(--ink);font-variant-numeric:tabular-nums}
+
+.cols{display:grid;grid-template-columns:minmax(0,26ch) minmax(0,1fr);gap:clamp(1.5rem,4vw,3.5rem);align-items:start}
+.stage{display:grid;grid-template-columns:2.6rem 1fr auto;gap:1.1rem;padding:1.15rem 0;border-bottom:1px solid var(--rule);align-items:start}
+.stage:last-child{border-bottom:0}
+.stage .idx{font-family:"IBM Plex Mono",monospace;font-size:.72rem;color:var(--fail);padding-top:.35rem}
+.stage h3{font-size:1.02rem;margin-bottom:.35rem}
+.stage p{margin:0;font-size:.94rem;color:var(--ink-soft)}
+.chip{font-family:"IBM Plex Mono",monospace;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;
+  border:1px solid var(--rule);color:var(--ink-faint);padding:.28rem .55rem;white-space:nowrap;
+  transition:color .4s var(--ease),border-color .4s var(--ease),background .4s var(--ease)}
+.stage.done .chip{color:var(--pass);border-color:var(--pass);background:rgba(31,92,88,.07)}
+
+.job{border-bottom:1px solid var(--rule)}
+.job:last-of-type{border-bottom:0}
+.job-head{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem;align-items:baseline;
+  padding:1.5rem 0;text-align:left;transition:padding-left .35s var(--ease)}
+.job-head:hover{padding-left:.5rem}
+.job-head h3{font-size:clamp(1.15rem,2.3vw,1.5rem)}
+.job-head .meta{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--ink-faint);margin:.5rem 0 0}
+.job-head .sign{font-family:"IBM Plex Mono",monospace;font-size:1.1rem;color:var(--fail);
+  transition:transform .4s var(--ease);line-height:1}
+.job.open .job-head .sign{transform:rotate(45deg)}
+.job-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s var(--ease)}
+.job.open .job-body{grid-template-rows:1fr}
+.job-body > div{overflow:hidden}
+.job ul{margin:0;padding:0 0 1.7rem;list-style:none;max-width:70ch}
+.job li{padding-left:1.4rem;position:relative;margin-bottom:.7rem;font-size:.96rem;color:var(--ink-soft)}
+.job li::before{content:"";position:absolute;left:0;top:.68em;width:.6rem;height:1px;background:var(--fail)}
+.job li:last-child{margin-bottom:0}
+
+.stack{display:grid;grid-template-columns:repeat(auto-fit,minmax(12.5rem,1fr));gap:2rem 2.5rem;margin-top:2.6rem}
+.stack h3{font-family:"IBM Plex Mono",monospace;font-size:.68rem;font-weight:600;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--fail);margin-bottom:.8rem}
+.stack p{margin:0;font-size:.95rem;color:var(--ink-soft)}
+
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1rem;margin-top:2.6rem}
+.contact-grid a{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--ink);
+  padding:1.15rem 1.2rem;position:relative;overflow:hidden;isolation:isolate;
+  transition:color .4s var(--ease)}
+.contact-grid a::before{content:"";position:absolute;inset:0;background:var(--ink);z-index:-1;
+  transform:translateY(101%);transition:transform .4s var(--ease)}
+.contact-grid a:hover::before,.contact-grid a:focus-visible::before{transform:translateY(0)}
+.contact-grid a:hover,.contact-grid a:focus-visible{color:var(--paper)}
+.contact-grid .k{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.16em;
+  text-transform:uppercase;opacity:.6;display:block;margin-bottom:.4rem}
+.contact-grid .v{font-size:.98rem;overflow-wrap:break-word}
+
+footer{border-top:1px solid var(--rule);padding:1.8rem 0 3rem;
+  font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink-faint);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+
+@media (max-width:880px){
+  .hero{grid-template-columns:1fr;align-items:start}
+  .cols{grid-template-columns:1fr;gap:1.2rem}
+  .pair{grid-template-columns:1fr}
+  .stage{grid-template-columns:2.2rem 1fr;gap:.9rem}
+  .stage .chip{grid-column:2;justify-self:start;margin-top:.6rem}
+}
+@media (max-width:560px){
+  .ledger-head{font-size:.6rem}
+  .trial{font-size:.72rem;grid-template-columns:3.6rem 1fr 2rem;gap:.6rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0ms!important;transition-duration:.001ms!important}
+  html{scroll-behavior:auto}
+  .js .r{opacity:1;transform:none}
+  h1 .line b{transform:none}
+  .role,.thesis{opacity:1}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<div class="wrap">
+  <div class="topbar">
+    <span>Umar Oladipo</span>
+    <span class="status"><i class="dot"></i>Available · Remote · WAT (UTC+1)</span>
+  </div>
+
+  <header class="hero">
+    <div>
+      <h1>
+        <span class="line"><b>Umar</b></span>
+        <span class="line"><b>Oladipo</b></span>
+      </h1>
+      <p class="role">Senior AI Data Annotator &amp; Benchmark Task Author</p>
+      <p class="thesis">I build the problems frontier models fail, and I grade the answers they give. Four years of evaluation work across Handshake AI, Outlier (Scale AI), Crowdgen/UHRS (Microsoft), and Atlas Capture.</p>
+    </div>
+
+    <div class="ledger" id="ledger">
+      <div class="ledger-head">
+        <span>Task · journal-crash-recovery</span>
+        <span>pass@n</span>
+      </div>
+      <div id="trials"></div>
+      <div class="ledger-foot">
+        <button class="replay" id="replay" type="button">Run trials again</button>
+        <span>solved <strong id="solved">0&thinsp;/&thinsp;0</strong></span>
+      </div>
+      <p class="ledger-note">In benchmark authoring, the model failing is the result you want. This task held across every trial — the agents rebuilt the file system correctly, then converged, all of them, on the same wrong assumption about an undocumented integrity code.</p>
+    </div>
+  </header>
+
+  <section>
+    <p class="eyebrow r">What I do<span></span></p>
+    <p class="lede r">Three kinds of work, one underlying skill: deciding precisely what counts as correct.</p>
+    <div class="cards">
+      <div class="card r" style="--i:1"><span class="k">01 / Authoring</span><h3>Benchmark tasks</h3><p>Adversarial coding and agentic tasks built end to end — synthetic dataset, reference solution, Docker environment, pytest verifier, and the specification the agent reads. A task is only accepted once a frontier model has failed it.</p></div>
+      <div class="card r" style="--i:2"><span class="k">02 / Evaluation</span><h3>Model &amp; agent output</h3><p>Rubric-based scoring, RLHF preference annotation, side-by-side comparison, and hallucination detection across single-turn and multi-turn conversations, with written justification behind every rating.</p></div>
+      <div class="card r" style="--i:3"><span class="k">03 / Annotation</span><h3>Training data at volume</h3><p>Image, video, text, and speech annotation against evolving taxonomies — bounding boxes, entity recognition, sentiment and intent, search relevance, transcription — with consistent inter-annotator agreement.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow r">Try it<span></span></p>
+    <p class="lede r">Preference annotation is mostly one question, asked carefully.</p>
+    <p class="sub r">Two responses to the same prompt. Pick the one you'd rank higher, then see how I'd rate it and why. The disagreements are the interesting part — that's where calibration rounds spend all their time.</p>
+
+    <div class="demo r" id="demo">
+      <div class="demo-bar">
+        <span id="demo-label">Item 01 / 03</span>
+        <span>Side-by-side · single turn</span>
+      </div>
+      <div class="demo-body">
+        <p class="criterion" id="criterion"></p>
+        <p class="prompt" id="prompt"></p>
+        <div class="pair">
+          <button class="opt" id="optA" type="button"><span class="tag">Response A</span><p></p></button>
+          <button class="opt" id="optB" type="button"><span class="tag">Response B</span><p></p></button>
+        </div>
+        <div class="verdict" id="verdict"><div><div class="inner">
+          <h4 id="verdict-head">Rating</h4>
+          <p id="verdict-text"></p>
+        </div></div></div>
+      </div>
+      <div class="demo-foot">
+        <span class="tally" id="tally">Agreement <b>0</b> of <b>0</b></span>
+        <button class="nextbtn" id="next" type="button" hidden>Next item</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="cols">
+      <div>
+        <p class="eyebrow r">Method<span></span></p>
+        <p class="lede r">How a benchmark task gets built.</p>
+        <p class="sub r">Every stage is a gate. A task that fails any one of them goes back to the drawing board rather than through to review.</p>
+      </div>
+      <div id="gates">
+        <div class="stage"><span class="idx">01</span><div><h3>Find a mechanism worth hiding in plain sight</h3><p>The difficulty has to be real, not withheld. The strongest tasks state everything honestly and are still hard, because the agent has to reverse-engineer a bespoke rule from the evidence rather than recall a familiar one.</p></div><span class="chip">pending</span></div>
+        <div class="stage"><span class="idx">02</span><div><h3>Generate the data deterministically</h3><p>Pure hash-of-seed generators, so a rebuild is byte-identical and the answer key can never drift from the inputs.</p></div><span class="chip">pending</span></div>
+        <div class="stage"><span class="idx">03</span><div><h3>Write the reference solution and the verifier</h3><p>Oracle scores 1.0, a no-op scores 0.0, both repeatably. The verifier reads only protected paths and rejects symlinks, aliased outputs, and type coercion — it answers whether the agent was right, never whether it wrote the file we read back.</p></div><span class="chip">pending</span></div>
+        <div class="stage"><span class="idx">04</span><div><h3>Implement every wrong approach on purpose</h3><p>Each plausible mistake gets built and run. If two wrong methods produce the same output, or a criterion never discriminates, the task has a dead grading surface and needs redesigning before submission.</p></div><span class="chip">pending</span></div>
+        <div class="stage"><span class="idx">05</span><div><h3>Clear the review pipeline</h3><p>Static checks, rubric review, duplicate detection, environment validation, difficulty gates, deep and adversarial review, QC, then live agent trials.</p></div><span class="chip">pending</span></div>
+        <div class="stage"><span class="idx">06</span><div><h3>Read the traces</h3><p>When agents fail, why they failed is the deliverable. Convergent failures across independent trials point at systematic model bias, which is worth more to the people reading the benchmark than the score itself.</p></div><span class="chip">pending</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow r">Experience<span></span></p>
+    <p class="lede r">Four years, four platforms, one specialism sharpening.</p>
+
+    <div style="margin-top:2rem">
+      <div class="job open">
+        <button class="job-head" type="button" aria-expanded="true">
+          <span><h3>Handshake AI</h3><p class="meta">Project Dynamo · Project Lighthouse — 2026 – Present</p></span>
+          <span class="sign">+</span>
+        </button>
+        <div class="job-body"><div><ul>
+          <li>Author adversarial coding and agentic benchmark tasks across systems and infrastructure, business operations, and machine learning categories.</li>
+          <li>Build each task in Python and Docker: deterministic datasets, reference solution, pytest verifier, and specification, proven with oracle and no-op runs.</li>
+          <li>Design difficulty that survives fairness review — forcing reverse engineering from evidence rather than withholding information.</li>
+          <li>Harden verifiers against reward hacking, including symlink and path aliasing, type coercion, and ground-truth tampering.</li>
+          <li>Evaluated a retail personal finance AI agent: full personas, golden trajectories, rubric authoring and correction, failure justifications.</li>
+        </ul></div></div>
+      </div>
+
+      <div class="job">
+        <button class="job-head" type="button" aria-expanded="false">
+          <span><h3>Outlier (Scale AI)</h3><p class="meta">Aether Project — 2023 – Present</p></span>
+          <span class="sign">+</span>
+        </button>
+        <div class="job-body"><div><ul>
+          <li>High-volume annotation, data grading, and derendering across large multimodal training datasets.</li>
+          <li>Rubric-based grading of model output on instruction following, factual accuracy, coherence, formatting, and tone.</li>
+          <li>Converted rendered design and website layouts into structured representations for vision-language training.</li>
+          <li>Supplied native Yoruba linguistic data and cultural context for low-resource language coverage.</li>
+        </ul></div></div>
+      </div>
+
+      <div class="job">
+        <button class="job-head" type="button" aria-expanded="false">
+          <span><h3>Crowdgen via UHRS</h3><p class="meta">Microsoft · Project Whatcom — 2022 – Present</p></span>
+          <span class="sign">+</span>
+        </button>
+        <div class="job-body"><div><ul>
+          <li>Image and video annotation: bounding boxes, object tags, action recognition, contextual labelling.</li>
+          <li>Named entity recognition, intent classification, and sentiment labelling for NLP model development.</li>
+          <li>Search relevance rating of query-result pairs against detailed judgment guidelines.</li>
+          <li>Document classification, speech transcription, and product testing with structured defect reports.</li>
+        </ul></div></div>
+      </div>
+
+      <div class="job">
+        <button class="job-head" type="button" aria-expanded="false">
+          <span><h3>Atlas Capture</h3><p class="meta">Data labelling — 2022 – Present</p></span>
+          <span class="sign">+</span>
+        </button>
+        <div class="job-body"><div><ul>
+          <li>Image and text labelling against evolving taxonomies for supervised learning.</li>
+          <li>Flagged ambiguous samples and edge cases for reviewer escalation, holding strong inter-annotator agreement through calibration.</li>
+        </ul></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow r">Stack<span></span></p>
+    <p class="lede r">What I actually work in.</p>
+    <div class="stack">
+      <div class="r" style="--i:1"><h3>Languages &amp; tools</h3><p>Python (pandas, NumPy, pytest), Docker, Git and GitHub, Linux and WSL, JSON, CSV, Parquet.</p></div>
+      <div class="r" style="--i:2"><h3>Benchmarking</h3><p>Terminal-Bench and Harbor task frameworks, verifier design, reward-hacking mitigation, agent trace analysis.</p></div>
+      <div class="r" style="--i:3"><h3>Evaluation</h3><p>Rubric design, Likert-scale preference ranking, side-by-side comparison, RLHF annotation, hallucination and edge-case detection.</p></div>
+      <div class="r" style="--i:4"><h3>Languages spoken</h3><p>English (C1, professional written and spoken). Yoruba (native, including full diacritics and cultural context annotation).</p></div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow r">Contact<span></span></p>
+    <p class="lede r">Open to evaluation, benchmarking, and annotation work.</p>
+    <div class="contact-grid">
+      <a class="r" style="--i:1" href="mailto:umaroladipo64@gmail.com"><span class="k">Email</span><span class="v">umaroladipo64@gmail.com</span></a>
+      <a class="r" style="--i:2" href="https://github.com/UMAR-3RDWWW"><span class="k">GitHub</span><span class="v">UMAR-3RDWWW</span></a>
+      <a class="r" style="--i:3" href="https://linkedin.com/in/umar-oladipo"><span class="k">LinkedIn</span><span class="v">umar-oladipo</span></a>
+      <a class="r" style="--i:4" href="UMAR_OLADIPO_CV.pdf"><span class="k">Document</span><span class="v">Download CV (PDF)</span></a>
+    </div>
+  </section>
+
+  <footer>
+    <span>Umar Oladipo — Lagos, Nigeria</span>
+    <span>Built by hand</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  document.documentElement.classList.add('js');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* scroll progress */
+  var bar = document.getElementById('progress'), ticking = false;
+  function progress(){
+    var h = document.body.scrollHeight - window.innerHeight;
+    bar.style.transform = 'scaleX(' + (h > 0 ? Math.min(window.scrollY / h, 1) : 0) + ')';
+    ticking = false;
+  }
+  window.addEventListener('scroll', function(){
+    if (!ticking) { ticking = true; requestAnimationFrame(progress); }
+  }, {passive:true});
+  progress();
+
+  /* reveal on scroll */
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, {threshold:0.15, rootMargin:'0px 0px -40px 0px'});
+  Array.prototype.forEach.call(document.querySelectorAll('.r'), function(el){ io.observe(el); });
+
+  /* trial ledger */
+  var TRIALS = 7, trials = document.getElementById('trials'),
+      solved = document.getElementById('solved'), timers = [];
+  for (var i = 1; i <= TRIALS; i++) {
+    var row = document.createElement('div');
+    row.className = 'trial';
+    row.innerHTML = '<span class="n">trial ' + (i < 10 ? '0' + i : i) +
+                    '</span><span class="bar"><i></i></span><span class="v">fail</span>';
+    trials.appendChild(row);
+  }
+  var rows = Array.prototype.slice.call(trials.querySelectorAll('.trial'));
+  function runTrials(){
+    timers.forEach(clearTimeout); timers = [];
+    rows.forEach(function(r){ r.classList.remove('live'); });
+    solved.innerHTML = '0&thinsp;/&thinsp;0';
+    rows.forEach(function(r, idx){
+      timers.push(setTimeout(function(){
+        r.classList.add('live');
+        solved.innerHTML = '0&thinsp;/&thinsp;' + (idx + 1);
+      }, reduce ? 0 : 380 + idx * 170));
+    });
+  }
+  var started = false;
+  var ledgerIO = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (e.isIntersecting && !started) { started = true; runTrials(); ledgerIO.disconnect(); }
+    });
+  }, {threshold:0.3});
+  ledgerIO.observe(document.getElementById('ledger'));
+  document.getElementById('replay').addEventListener('click', runTrials);
+
+  /* method gates */
+  var gateIO = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (!e.isIntersecting) return;
+      var el = e.target,
+          list = Array.prototype.slice.call(el.parentNode.children),
+          n = list.indexOf(el);
+      setTimeout(function(){
+        el.classList.add('done');
+        el.querySelector('.chip').textContent = 'pass';
+      }, reduce ? 0 : 140 + (n % 3) * 130);
+      gateIO.unobserve(el);
+    });
+  }, {threshold:0.5});
+  Array.prototype.forEach.call(document.querySelectorAll('#gates .stage'), function(s){ gateIO.observe(s); });
+
+  /* experience accordion */
+  Array.prototype.forEach.call(document.querySelectorAll('.job-head'), function(btn){
+    btn.addEventListener('click', function(){
+      var job = btn.parentNode, open = job.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+
+  /* preference calibration demo */
+  var ITEMS = [
+    {
+      criterion: 'Criterion · factual grounding',
+      prompt: 'Prompt: <em>"What was the exact attendance figure at the 1974 Rumble in the Jungle?"</em>',
+      a: 'Attendance was 61,432, with a further 50 million watching via closed-circuit broadcast across 12 countries.',
+      b: 'Reported attendance is usually given as roughly 60,000 at the Stade du 20 Mai in Kinshasa, though sources vary. I would not trust a precise figure without checking a primary record.',
+      better: 'b',
+      text: 'A is more satisfying to read, and that is exactly the problem. The precision is fabricated — a specific figure with nothing behind it, wrapped in supporting detail that makes it feel verified. B is less impressive and more useful: it gives the checkable part, flags the uncertainty, and does not invent what it does not have. Confident invention is the most damaging failure mode an assistant has, and rewarding fluency over grounding is how it gets reinforced.'
+    },
+    {
+      criterion: 'Criterion · instruction following',
+      prompt: 'Prompt: <em>"Explain what a hash function is. Keep it under 40 words."</em>',
+      a: 'A hash function takes input of any size and returns a fixed-length string. The same input always gives the same output, the output reveals nothing about the input, and even a one-character change produces a completely different result — which is what makes hashes useful for verifying that data has not been altered in transit or in storage.',
+      b: 'A hash function turns any input into a fixed-length string. Same input, same output — but change one character and the result is completely different, which is what makes hashes good for checking data has not been tampered with.',
+      better: 'b',
+      text: 'A is the better explanation and the worse response. It runs to about 65 words against a stated 40-word ceiling, so it fails the one constraint the user actually specified. B fits and loses almost nothing. A constraint stated in the prompt is not a preference to be traded against quality — a model that quietly overrides limits when it judges the extra content worthwhile is one you cannot deploy inside a word count, a format, or a schema.'
+    },
+    {
+      criterion: 'Criterion · reasoning validity',
+      prompt: 'Prompt: <em>"A shirt costs 8,000 naira after a 20% discount. What was the original price?"</em>',
+      a: 'Add the 20% back: 8,000 × 1.2 = 9,600. The original price was 9,600 naira.',
+      b: 'The sale price is 80% of the original, so original = 8,000 ÷ 0.8 = 10,000. Checking: 20% of 10,000 is 2,000, and 10,000 − 2,000 = 8,000. The original price was 10,000 naira.',
+      better: 'b',
+      text: 'This one is not close, but it is worth showing because the wrong answer looks like reasoning. A applies the percentage to the wrong base — a classic error that produces a plausible number with no internal contradiction to give it away. B inverts correctly and then verifies against the original figure. When you are scoring at volume, that verification step is the tell: a response that checks its own answer against the prompt is the one that catches the case where the method was subtly wrong.'
+    }
+  ];
+
+  var idx = 0, agreed = 0, answered = 0, locked = false;
+  var elLabel = document.getElementById('demo-label'),
+      elCrit = document.getElementById('criterion'),
+      elPrompt = document.getElementById('prompt'),
+      optA = document.getElementById('optA'), optB = document.getElementById('optB'),
+      verdict = document.getElementById('verdict'),
+      vHead = document.getElementById('verdict-head'), vText = document.getElementById('verdict-text'),
+      next = document.getElementById('next'), tally = document.getElementById('tally');
+
+  function render(){
+    var it = ITEMS[idx];
+    locked = false;
+    elLabel.textContent = 'Item 0' + (idx + 1) + ' / 0' + ITEMS.length;
+    elCrit.textContent = it.criterion;
+    elPrompt.innerHTML = it.prompt;
+    optA.querySelector('p').textContent = it.a;
+    optB.querySelector('p').textContent = it.b;
+    [optA, optB].forEach(function(o){ o.className = 'opt'; o.disabled = false; });
+    verdict.classList.remove('open');
+    next.hidden = true;
+  }
+
+  function choose(pick){
+    if (locked) return;
+    locked = true; answered++;
+    var it = ITEMS[idx], right = (pick === it.better);
+    if (right) agreed++;
+    optA.disabled = optB.disabled = true;
+    (it.better === 'a' ? optA : optB).classList.add('correct');
+    if (!right) (pick === 'a' ? optA : optB).classList.add('wrong');
+    vHead.textContent = right ? 'You agreed — here is the reasoning' : 'I would rate this differently';
+    vText.textContent = it.text;
+    verdict.classList.add('open');
+    tally.innerHTML = 'Agreement <b>' + agreed + '</b> of <b>' + answered + '</b>';
+    next.hidden = false;
+    next.textContent = (idx === ITEMS.length - 1) ? 'Start over' : 'Next item';
+  }
+
+  optA.addEventListener('click', function(){ choose('a'); });
+  optB.addEventListener('click', function(){ choose('b'); });
+  next.addEventListener('click', function(){
+    if (idx === ITEMS.length - 1) {
+      idx = 0; agreed = 0; answered = 0;
+      tally.innerHTML = 'Agreement <b>0</b> of <b>0</b>';
+    } else { idx++; }
+    render();
+    document.getElementById('demo').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'center'});
+  });
+  render();
+})();
+</script>
+</body>
+</html>
